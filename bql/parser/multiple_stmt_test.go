@@ -115,6 +115,11 @@ func TestMultipleStmtParser(t *testing.T) {
 
 func TestComment(t *testing.T) {
 	testCases := map[string][]interface{}{
+		// Comments without statements are equivalent to empty input.
+		"-- hoge":                    []interface{}{},
+		" -- first\r\n\t-- second\n": []interface{}{},
+		"-- one\r-- two":             []interface{}{},
+		"-- comment\nnot BQL":        nil,
 		// single statement
 		"SELECT ISTREAM a": []interface{}{
 			SelectStmt{EmitterAST: EmitterAST{Istream, nil},

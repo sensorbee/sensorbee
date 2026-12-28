@@ -56,6 +56,15 @@ func (p *bqlParser) ParseStmts(s string) ([]interface{}, error) {
 	// parse all statements
 	results := make([]interface{}, 0)
 	rest := strings.TrimSpace(s)
+	// A file containing only line comments has no statements. Leave mixed
+	// input intact so the parser can report errors at the original line.
+	for line := rest; strings.HasPrefix(line, "--"); {
+		end := strings.IndexAny(line, "\r\n")
+		if end < 0 {
+			return results, nil
+		}
+		line = strings.TrimLeftFunc(line[end:], unicode.IsSpace)
+	}
 	for rest != "" {
 		result, rest_, err := p.ParseStmt(rest)
 		if err != nil {
